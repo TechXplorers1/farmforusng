@@ -1,0 +1,322 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  body {
+    @apply antialiased text-gray-800 bg-gradient-to-br from-[#f8faf7] via-[#f2f8f0] to-[#eaf5e7] font-sans selection:bg-brand selection:text-white;
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Outfit', sans-serif;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p, li {
+    text-wrap: pretty;
+  }
+  img, video {
+    max-inline-size: 100%;
+  }
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+  @media (pointer: coarse) {
+    :where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"], nav a) {
+      min-block-size: 40px;
+    }
+  }
+  select {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23475569' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+    background-position: right 0.75rem center !important;
+    background-repeat: no-repeat !important;
+    background-size: 1.25em 1.25em !important;
+    padding-right: 2.5rem !important;
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+  
+  /* Modern thin scrollbar */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #10b981;
+  }
+
+  /* Micro-animations */
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .animate-float {
+    animation: float 5s ease-in-out infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { transform: scale(1); opacity: 0.9; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+    50% { transform: scale(1.05); opacity: 1; box-shadow: 0 0 12px 6px rgba(16, 185, 129, 0.2); }
+  }
+  .animate-pulse-glow {
+    animation: pulseGlow 2s infinite ease-in-out;
+  }
+
+  /* Infinite Testimonial Marquee */
+  @keyframes scrollMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .animate-scroll-marquee {
+    display: flex;
+    width: max-content;
+    animation: scrollMarquee 35s linear infinite;
+  }
+  .animate-scroll-marquee:hover {
+    animation-play-state: paused;
+  }
+
+  /* Payment Method Heartbeat Blinking & Border Glow Animation */
+  @keyframes paymentHeartbeat {
+    0% {
+      transform: scale(1);
+      border-color: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4), 0 4px 12px rgba(16, 185, 129, 0.15);
+    }
+    14% {
+      transform: scale(1.025);
+      border-color: #059669;
+      box-shadow: 0 0 18px 6px rgba(16, 185, 129, 0.45), 0 6px 20px rgba(5, 150, 105, 0.3);
+    }
+    28% {
+      transform: scale(1);
+      border-color: #10b981;
+      box-shadow: 0 0 6px 2px rgba(16, 185, 129, 0.25), 0 4px 12px rgba(16, 185, 129, 0.15);
+    }
+    42% {
+      transform: scale(1.035);
+      border-color: #047857;
+      box-shadow: 0 0 24px 8px rgba(16, 185, 129, 0.55), 0 8px 24px rgba(16, 185, 129, 0.35);
+    }
+    70% {
+      transform: scale(1);
+      border-color: #34d399;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.1), 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    100% {
+      transform: scale(1);
+      border-color: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4), 0 4px 12px rgba(16, 185, 129, 0.15);
+    }
+  }
+
+  .animate-payment-heartbeat {
+    animation: paymentHeartbeat 1.5s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+  }
+}
+
+/* Premium Leaflet Map & Custom Marker Styles */
+.leaflet-container {
+  font-family: inherit;
+  z-index: 10;
+}
+
+.custom-leaflet-marker {
+  background: transparent !important;
+  border: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Pulsing Ring Micro-animation for Live Delivery Boy Marker */
+.pulse-ring-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pulse-ring {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(249, 115, 22, 0.3); /* brand orange/amber */
+  border: 2px solid rgba(249, 115, 22, 0.5);
+  animation: marker-pulse 2s infinite cubic-bezier(0.25, 0, 0, 1);
+  pointer-events: none;
+}
+
+@keyframes marker-pulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* Elegant Popups */
+.leaflet-popup-content-wrapper {
+  border-radius: 16px !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 4px !important;
+}
+
+.leaflet-popup-tip {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1) !important;
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px !important;
+  line-height: 1.4 !important;
+}
+
+/* Instamart-style pin marker */
+.instamart-marker-container {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ground shadow / pulse */
+.instamart-marker-shadow {
+  position: absolute;
+  bottom: 0;
+  width: 14px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 50%;
+  animation: shadow-scale 2s ease-in-out infinite;
+}
+
+/* Blue dot on the ground */
+.instamart-marker-ground-dot {
+  position: absolute;
+  bottom: 1px;
+  width: 6px;
+  height: 6px;
+  background-color: #2563eb;
+  border-radius: 50%;
+  box-shadow: 0 0 4px rgba(37, 99, 235, 0.8);
+  z-index: 2;
+}
+
+/* Instamart teardrop pin */
+.instamart-marker-pin {
+  position: absolute;
+  bottom: 8px; /* start position */
+  width: 32px;
+  height: 32px;
+  background: radial-gradient(circle at 35% 35%, #60a5fa 0%, #2563eb 60%, #1d4ed8 100%);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: -3px 3px 6px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  animation: pin-float-up 2s ease-in-out infinite;
+}
+
+/* White dot in the center */
+.instamart-marker-inner-dot {
+  width: 10px;
+  height: 10px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  transform: rotate(45deg); /* Counteract rotation */
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+}
+
+/* Float animation */
+@keyframes pin-float-up {
+  0%, 100% {
+    bottom: 8px;
+  }
+  50% {
+    bottom: 14px;
+  }
+}
+
+/* Shadow scaling sync animation */
+@keyframes shadow-scale {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+}
+
+
+  /* Scroll Reveal & Professional Section Entrance Animations */
+  .reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+  }
+
+  .reveal-on-scroll.reveal-left {
+    transform: translateX(-40px) translateY(0);
+  }
+
+  .reveal-on-scroll.reveal-right {
+    transform: translateX(40px) translateY(0);
+  }
+
+  .reveal-on-scroll.reveal-scale {
+    transform: scale(0.92) translateY(24px);
+  }
+
+  .reveal-on-scroll.reveal-visible {
+    opacity: 1;
+    transform: translateY(0) translateX(0) scale(1);
+  }
+
+  /* Image Modal & Zoom Utilities */
+  img:not(.no-modal):not([data-no-modal="true"]) {
+    cursor: zoom-in;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .animate-fadeIn {
+    animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
