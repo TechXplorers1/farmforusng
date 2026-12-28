@@ -255,7 +255,7 @@ export default function Checkout() {
     const vendorMap = new Map();
     cartItems.forEach(item => {
       const vName = item.vendorName || item.vendor || item.ownerName || 'Verified Vendor';
-      const sName = item.shopName || item.farmName || item.storeName || item.vendorName || 'FresVeg Partner Store';
+      const sName = item.shopName || item.farmName || item.storeName || item.vendorName || 'FarmForUs Partner Store';
       const loc = item.location || item.shopLocation || item.farmLocation || item.address || '';
       const phone = item.vendorPhone || item.phone || item.mobile || '';
       const vendorId = item.vendorId || item.vendor_id || null;
@@ -629,7 +629,7 @@ export default function Checkout() {
                                 src={
                                   vendorBankDetails?.qrCodeUrl ||
                                   `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
-                                    `Bank: ${vendorBankDetails?.bankName || 'FresVeg Partner Bank'} | Account: ${vendorBankDetails?.accountNumber || 'N/A'} | Holder: ${vendorBankDetails?.accountHolderName || 'Vendor'} | Amount: NGN ${getTotal().toFixed(2)}`
+                                    `Bank: ${vendorBankDetails?.bankName || 'FarmForUs Partner Bank'} | Account: ${vendorBankDetails?.accountNumber || 'N/A'} | Holder: ${vendorBankDetails?.accountHolderName || 'Vendor'} | Amount: NGN ${getTotal().toFixed(2)}`
                                   )}`
                                 }
                                 alt="Vendor Bank Transfer QR"

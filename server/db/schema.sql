@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS products (
   unit VARCHAR(50) DEFAULT 'kg',
   stock_quantity INTEGER DEFAULT 100,
   initial_stock INTEGER DEFAULT 100,
+  min_order_qty INTEGER DEFAULT 1,
   category VARCHAR(255) NOT NULL,
   sub_category VARCHAR(255) DEFAULT '',
   image TEXT,

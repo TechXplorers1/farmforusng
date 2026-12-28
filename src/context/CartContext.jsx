@@ -128,12 +128,18 @@ export const CartProvider = ({ children }) => {
       return false;
     }
 
+    const minQty = Math.max(1, parseInt(product.minOrderQty || product.min_order_qty || 1, 10) || 1);
+
     if (product.stockQuantity !== undefined && product.stockQuantity <= 0) {
       alert("⚠️ Sorry, this product is currently out of stock.");
       return false;
     }
 
     const currentInCart = cartItems.find(item => item.id === product.id);
+    if (!currentInCart && product.stockQuantity !== undefined && product.stockQuantity < minQty) {
+      alert(`⚠️ Minimum order quantity is ${minQty} ${product.unit || 'units'}, but only ${product.stockQuantity} left in stock.`);
+      return false;
+    }
     if (product.stockQuantity !== undefined && currentInCart && currentInCart.quantity >= product.stockQuantity) {
       alert(`⚠️ You already have all ${product.stockQuantity} available ${product.unit || 'units'} in your cart.`);
       return false;
@@ -149,7 +155,7 @@ export const CartProvider = ({ children }) => {
             : item
         );
       } else {
-        newItems = [...prev, { ...product, quantity: 1 }];
+        newItems = [...prev, { ...product, minOrderQty: minQty, quantity: minQty }];
       }
       
       if (user) {
@@ -178,11 +184,16 @@ export const CartProvider = ({ children }) => {
   };
 
   const updateQuantity = (id, quantity) => {
+    const targetItem = cartItems.find(item => item.id === id);
+    const minQty = Math.max(1, parseInt(targetItem?.minOrderQty || targetItem?.min_order_qty || 1, 10) || 1);
     if (quantity <= 0) {
       removeFromCart(id);
       return;
     }
-    const targetItem = cartItems.find(item => item.id === id);
+    if (targetItem && quantity < minQty) {
+      alert(`⚠️ Minimum order quantity for ${targetItem.name} is ${minQty} ${targetItem.unit || 'units'}. Remove the item if you no longer want it.`);
+      quantity = minQty;
+    }
     if (targetItem && targetItem.stockQuantity !== undefined && quantity > targetItem.stockQuantity) {
       alert(`⚠️ Only ${targetItem.stockQuantity} ${targetItem.unit || 'units'} available in stock.`);
       quantity = targetItem.stockQuantity;
@@ -222,6 +233,15 @@ export const CartProvider = ({ children }) => {
     if (!user || cartItems.length === 0) {
       console.warn('PlaceOrder aborted: No user or empty cart');
       return;
+    }
+
+    for (const item of cartItems) {
+      const minQty = Math.max(1, parseInt(item.minOrderQty || item.min_order_qty || 1, 10) || 1);
+      if ((Number(item.quantity) || 0) < minQty) {
+        const msg = `Minimum order quantity for "${item.name}" is ${minQty} ${item.unit || 'units'}.`;
+        alert(`⚠️ ${msg}`);
+        throw new Error(msg);
+      }
     }
     
     try {

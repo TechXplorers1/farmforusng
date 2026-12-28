@@ -406,13 +406,15 @@ export default function Profile() {
 
     const handleEditProductClick = (product) => {
         setEditingProductId(product.id);
+        const savedStock = product.stockQuantity !== undefined && product.stockQuantity !== null ? product.stockQuantity : 100;
         setEditProductForm({
             name: product.name || '',
             shop: product.vendor || product.shop || '',
-            price: String(product.price || ''),
-            mrp: product.mrp ? String(product.mrp) : String(product.price || ''),
-            stockQuantity: String(product.stockQuantity || 100),
+            price: product.price !== undefined && product.price !== null ? String(product.price) : '',
+            mrp: product.mrp !== undefined && product.mrp !== null ? String(product.mrp) : (product.price !== undefined ? String(product.price) : ''),
+            stockQuantity: String(savedStock),
             category: product.category || '',
+            subCategory: product.subCategory || product.sub_category || '',
             image: product.image || '',
             unit: product.unit || 'kg',
             netWeight: product.netWeight || '',
@@ -442,11 +444,12 @@ export default function Profile() {
                 mrp: editProductForm.mrp ? parseFloat(editProductForm.mrp) : (parseFloat(editProductForm.price) || 0),
                 unit: editProductForm.unit.trim() || 'kg',
                 category: editProductForm.category || 'General',
+                subCategory: editProductForm.subCategory || '',
                 image: editProductForm.image.trim() || 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=500&q=80',
                 shop: targetShopName,
                 vendor: targetShopName,
                 vendorId: user?.uid || '',
-                stockQuantity: editProductForm.stockQuantity ? parseInt(editProductForm.stockQuantity) : 100,
+                stockQuantity: editProductForm.stockQuantity !== '' && editProductForm.stockQuantity !== undefined ? parseInt(editProductForm.stockQuantity, 10) : 100,
                 shopLocation: selectedShop?.location || '',
                 shopLat: selectedShop?.lat ?? null,
                 shopLng: selectedShop?.lng ?? null,
@@ -2373,8 +2376,11 @@ export default function Profile() {
                 editProductForm={editProductForm}
                 setEditProductForm={setEditProductForm}
                 handleUpdateProduct={handleUpdateProduct}
+                vendorShops={vendorShops}
                 categories={categories}
                 STANDARD_UNITS={STANDARD_UNITS}
+                userProfile={userProfile}
+                user={user}
                 labelCls={labelCls}
                 inputCls={inputCls}
             />

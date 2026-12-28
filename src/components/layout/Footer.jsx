@@ -21,7 +21,7 @@ export default function Footer() {
               <div className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-2.5 rounded-2xl shadow-lg shadow-emerald-900/40">
                 <Leaf size={22} />
               </div>
-              <span className="font-extrabold text-2xl tracking-tight text-white font-headings">FresVeg</span>
+              <span className="font-extrabold text-2xl tracking-tight text-white font-headings">FarmForUs</span>
             </div>
             <p className="text-slate-400 text-xs leading-relaxed font-body">
               Premium, farm-fresh vegetables, fruits, and fresh dairy products delivered directly to your door with love.
@@ -69,7 +69,7 @@ export default function Footer() {
 
         {/* Footer Bottom Bar */}
         <div className="border-t border-slate-800/80 pt-6 sm:pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-slate-500 font-body text-center md:text-left">
-          <p>&copy; {new Date().getFullYear()} FresVeg. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} FarmForUs. All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center md:justify-end gap-3 sm:gap-6">
             <p className="flex items-center gap-1">
               Directly connecting farmers to homes with <Heart size={12} className="text-emerald-500 fill-emerald-500 inline" />

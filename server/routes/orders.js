@@ -245,6 +245,28 @@ router.post('/', async (req, res) => {
   }
 
   try {
+    // Enforce minimum purchase quantity per product from the authoritative products table
+    for (const item of parsedItems) {
+      const prodId = item.id || item.productId;
+      const qtyOrdered = parseInt(item.quantity || 1, 10);
+      if (!prodId) continue;
+      const prodRes = await query(
+        `SELECT name, unit, COALESCE(min_order_qty, 1) AS min_order_qty
+         FROM products
+         WHERE id = $1 OR LOWER(id) = LOWER($1)
+         LIMIT 1`,
+        [String(prodId)]
+      );
+      if (prodRes.rows.length > 0) {
+        const minQty = Math.max(1, parseInt(prodRes.rows[0].min_order_qty, 10) || 1);
+        if (qtyOrdered < minQty) {
+          return res.status(400).json({
+            error: `Minimum order quantity for "${prodRes.rows[0].name}" is ${minQty} ${prodRes.rows[0].unit || 'unit(s)'}. You selected ${qtyOrdered}.`
+          });
+        }
+      }
+    }
+
     if (!safeVendorCoords && parsedItems[0]) {
       const sName = String(parsedItems[0].shop || parsedItems[0].vendor || '').trim();
       const vId = parsedItems[0].vendorId || parsedItems[0].vendor_id || null;

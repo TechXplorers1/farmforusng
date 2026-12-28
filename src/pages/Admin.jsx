@@ -629,13 +629,13 @@ export default function Admin() {
                 </div>
               </div>
 
-              {/* SECTION 4: About FresVeg Section */}
+              {/* SECTION 4: About FarmForUs Section */}
               <div className={`space-y-4 border-b border-slate-100 pb-8 p-5 rounded-3xl transition-all ${homeContent.hiddenSections?.about ? 'bg-red-50/40 border border-red-200/60' : 'bg-white'}`}>
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-3 mb-2">
                   <div className="flex items-center gap-2">
                     <ShieldCheck size={20} className="text-brand" />
                     <h3 className="text-base font-extrabold text-gray-900 font-headings">
-                      4. "About FresVeg" Section
+                      4. "About FarmForUs" Section
                     </h3>
                     {homeContent.hiddenSections?.about ? (
                       <span className="bg-red-100 text-red-700 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border border-red-200">🔴 Hidden / Deleted</span>
@@ -854,13 +854,13 @@ export default function Admin() {
                 </div>
               </div>
 
-              {/* SECTION 6: Why Choose FresVeg? */}
+              {/* SECTION 6: Why Choose FarmForUs? */}
               <div className={`space-y-6 border-b border-slate-100 pb-8 p-5 rounded-3xl transition-all ${homeContent.hiddenSections?.whyChoose ? 'bg-red-50/40 border border-red-200/60' : 'bg-white'}`}>
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-100 pb-3 mb-2">
                   <div className="flex items-center gap-2">
                     <ShieldCheck size={20} className="text-brand" />
                     <h3 className="text-base font-extrabold text-gray-900 font-headings">
-                      6. "Why Choose FresVeg?" Section
+                      6. "Why Choose FarmForUs?" Section
                     </h3>
                     {homeContent.hiddenSections?.whyChoose ? (
                       <span className="bg-red-100 text-red-700 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border border-red-200">🔴 Hidden / Deleted</span>

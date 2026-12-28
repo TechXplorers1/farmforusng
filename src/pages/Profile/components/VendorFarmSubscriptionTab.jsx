@@ -74,17 +74,17 @@ const DEFAULT_PLANS = [
 ];
 
 const DEFAULT_BILLING_DETAILS = {
-    companyName: 'FresVeg Nigeria Limited',
+    companyName: 'FarmForUs Nigeria Limited',
     gstin: 'TIN-20489123-0001',
     pan: 'RC-1849201',
     billingAddress: 'Plot 12, Commercial Avenue, Victoria Island, Lagos, Nigeria 101241',
     bankName: 'Access Bank Plc',
-    accountName: 'FresVeg Nigeria Limited',
+    accountName: 'FarmForUs Nigeria Limited',
     accountNumber: '0128945678',
     ifscCode: '044 (Access Bank)',
     accountType: 'Corporate Current Account',
     branch: 'Victoria Island Branch, Lagos',
-    upiId: 'fresveg.billing@accessbank'
+    upiId: 'farmforus.billing@accessbank'
 };
 
 export default function VendorFarmSubscriptionTab({
@@ -341,8 +341,8 @@ export default function VendorFarmSubscriptionTab({
                             isActive ? 'text-slate-200/90' : 'text-slate-500 font-medium'
                         }`}>
                             {isActive
-                                ? `Your paid and unpaid farms are published on the FresVeg Agritourism directory. Customers can discover your farm, book day visits, and reserve overnight stays.`
-                                : `FresVeg requires vendors to maintain an active subscription plan (Monthly, 3 Months, or 6 Months) to display paid or unpaid farms to customers. Choose a plan below to activate your listings immediately.`}
+                                ? `Your paid and unpaid farms are published on the FarmForUs Agritourism directory. Customers can discover your farm, book day visits, and reserve overnight stays.`
+                                : `FarmForUs requires vendors to maintain an active subscription plan (Monthly, 3 Months, or 6 Months) to display paid or unpaid farms to customers. Choose a plan below to activate your listings immediately.`}
                         </p>
 
                         {/* Counts summary */}
@@ -745,7 +745,7 @@ export default function VendorFarmSubscriptionTab({
                                         </span>
                                     </div>
                                     <p className="font-bold text-xs text-slate-800 font-headings">Direct Bank Transfer</p>
-                                    <p className="text-[10px] text-slate-400 mt-0.5">Transfer to FresVeg Access Bank & enter ref</p>
+                                    <p className="text-[10px] text-slate-400 mt-0.5">Transfer to FarmForUs Access Bank & enter ref</p>
                                 </button>
                             </div>
 
@@ -757,7 +757,7 @@ export default function VendorFarmSubscriptionTab({
                                             <QrCode size={40} className="text-slate-700" />
                                         </div>
                                         <div>
-                                            <p className="font-bold text-slate-800 font-headings">FresVeg Subscription Payment</p>
+                                            <p className="font-bold text-slate-800 font-headings">FarmForUs Subscription Payment</p>
                                             <div className="flex items-center gap-1.5 mt-0.5">
                                                 <p className="text-slate-600 text-[11px] font-mono font-bold">{billingInfo.upiId}</p>
                                                 <button
@@ -843,7 +843,7 @@ export default function VendorFarmSubscriptionTab({
                         <div className="space-y-4 text-xs">
                             <div className="flex justify-between border-b border-slate-100 pb-3">
                                 <div>
-                                    <p className="font-black text-slate-900 font-headings text-sm">FresVeg Farm Subscriptions</p>
+                                    <p className="font-black text-slate-900 font-headings text-sm">FarmForUs Farm Subscriptions</p>
                                     <p className="text-slate-500 text-[11px]">Agritourism Listing Receipt</p>
                                 </div>
                                 <div className="text-right">

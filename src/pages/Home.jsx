@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Leaf, ShieldCheck, Truck, Tag, Percent, Sprout, Box, MapPin, Star, Quote, Flame, Sparkles, ShoppingBag, Eye, TrendingUp, ChevronRight } from 'lucide-react';
+import { ArrowRight, Leaf, ShieldCheck, Truck, Tag, Percent, Sprout, Box, MapPin, Star, Quote, Flame, Sparkles, ShoppingBag, Eye, TrendingUp, ChevronLeft, ChevronRight, Store } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useProducts } from '../context/ProductContext';
@@ -12,6 +12,40 @@ export default function Home() {
    const { userProfile } = useAuth();
    const { products = [] } = useProducts();
    const [selectedCategory, setSelectedCategory] = useState('all');
+   const heroCarouselRef = useRef(null);
+   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
+   const [isHeroPaused, setIsHeroPaused] = useState(false);
+
+   const scrollToHeroSlide = (index) => {
+      const container = heroCarouselRef.current;
+      if (!container) return;
+      const next = ((index % 2) + 2) % 2;
+      container.scrollTo({ left: next * container.clientWidth, behavior: 'smooth' });
+      setActiveHeroSlide(next);
+   };
+
+   const handleHeroCarouselScroll = () => {
+      const container = heroCarouselRef.current;
+      if (!container || !container.clientWidth) return;
+      const nextIndex = Math.round(container.scrollLeft / container.clientWidth);
+      if (nextIndex !== activeHeroSlide) {
+         setActiveHeroSlide(Math.max(0, Math.min(1, nextIndex)));
+      }
+   };
+
+   useEffect(() => {
+      if (isHeroPaused) return;
+      const timer = setInterval(() => {
+         const container = heroCarouselRef.current;
+         if (!container || !container.clientWidth) return;
+         setActiveHeroSlide((prev) => {
+            const next = prev === 0 ? 1 : 0;
+            container.scrollTo({ left: next * container.clientWidth, behavior: 'smooth' });
+            return next;
+         });
+      }, 5000);
+      return () => clearInterval(timer);
+   }, [isHeroPaused]);
 
    const fallbackBestSellers = [
       { id: 1, name: 'Fresh Red Tomatoes', price: 4.99, mrp: 6.99, unit: 'kg', category: 'Tomatoes', type: 'veggies', image: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=500&q=80', vendor: 'Green Valley Farm', rating: 4.9 },
@@ -27,6 +61,27 @@ export default function Home() {
    // Top Offer Farm Markets Data
    const [selectedMarketFilter, setSelectedMarketFilter] = useState('all');
    const [publicShopsList, setPublicShopsList] = useState([]);
+   const [farmsList, setFarmsList] = useState([]);
+   const [farmsLoading, setFarmsLoading] = useState(true);
+
+   useEffect(() => {
+      let mounted = true;
+      api.getFarms()
+         .then((data) => {
+            if (mounted && Array.isArray(data)) {
+               setFarmsList(data);
+            }
+         })
+         .catch(() => {
+            if (mounted) setFarmsList([]);
+         })
+         .finally(() => {
+            if (mounted) setFarmsLoading(false);
+         });
+      return () => { mounted = false; };
+   }, []);
+
+   const displayedFarms = farmsList.slice(0, 4);
 
    const fallbackOfferMarkets = [
       {
@@ -121,8 +176,8 @@ export default function Home() {
       promo2Desc: "Stock up your kitchen with potatoes, onions, tomatoes, and greens. Harvested fresh and shipped in bulk.",
       promo2Code: "BULK15",
 
-      // Why Choose FresVeg?
-      whyTitle: "Why Choose FresVeg?",
+      // Why Choose FarmForUs?
+      whyTitle: "Why Choose FarmForUs?",
       whySubtitle: "We bridge the gap between farmers and consumers, ensuring you get the freshest produce while supporting local vendors.",
       why1Title: "Premium Fresh",
       why1Desc: "Sourced directly from local farmers ensuring maximum freshness, nutritional value, and unbelievable taste.",
@@ -156,8 +211,8 @@ export default function Home() {
       test3Name: "Emma L.",
       test3Role: "Parent",
 
-      // About FresVeg
-      aboutHeadline: "About FresVeg",
+      // About FarmForUs
+      aboutHeadline: "About FarmForUs",
       aboutText1: "We are committed to providing the freshest, highest quality produce directly from our farms to your table. Our mission is to support local farmers while delivering exceptional products that nourish your family.",
       aboutText2: "Every product is carefully selected, harvested at peak ripeness, and delivered with care to ensure you receive only the best nature has to offer.",
       aboutImage: "https://images.unsplash.com/photo-1500651230702-0e2d8a49d4ad?w=600&q=80"
@@ -180,47 +235,146 @@ export default function Home() {
    return (
       <div className="flex flex-col min-h-screen">
 
-         {/* Premium Hero Section */}
+         {/* Hero Carousel: Farm & Neighborhood Markets */}
          {!homeContent.hiddenSections?.hero && (
-            <section className="relative overflow-hidden pt-8 pb-10 sm:pt-12 sm:pb-14 lg:pt-16 lg:pb-20 bg-gradient-to-b from-brand-light/30 to-transparent">
-               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                  <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                     <div className="lg:col-span-7 space-y-5 sm:space-y-6 text-left reveal-on-scroll reveal-left">
-                        <span className="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-700 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-extrabold uppercase tracking-wider border border-emerald-500/20">
-                           <Leaf size={12} className="text-brand" /> 100% Farm Fresh
-                        </span>
-                        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-gray-900 leading-tight tracking-tight">
-                           {homeContent.heroHeadline}
-                        </h1>
-                        <p className="text-gray-500 text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl">
-                           {homeContent.heroDescription}
-                        </p>
-                        <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 pt-2">
-                           {userProfile?.role !== 'vendor' && userProfile?.role !== 'delivery_person' && (
-                              <Link to="/marketplace" className="w-full sm:w-auto text-center bg-brand hover:bg-brand-dark text-white px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-bold text-sm tracking-wide shadow-lg shadow-brand/20 transition-all hover:-translate-y-0.5 active:translate-y-0">
-                                 Explore Marketplace
-                              </Link>
-                           )}
-                           {userProfile?.role !== 'vendor' && userProfile?.role !== 'delivery_person' && (
-                              <Link to="/auth?redirect=profile" className="w-full sm:w-auto text-center bg-white/70 hover:bg-white text-gray-800 border border-gray-200 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-bold text-sm tracking-wide shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 backdrop-blur-md">
-                                 Become a Vendor
-                              </Link>
-                           )}
-                        </div>
-                     </div>
-                     <div className="lg:col-span-5 relative flex justify-center reveal-on-scroll reveal-right">
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 sm:w-72 sm:h-72 bg-brand-light rounded-full blur-3xl opacity-60 z-0"></div>
-                        <div className="relative z-10 animate-float bg-white/60 backdrop-blur-md p-3.5 sm:p-5 rounded-3xl border border-white shadow-2xl w-full max-w-sm sm:max-w-md overflow-hidden transition-all duration-500 hover:rotate-1">
-                           <img src={homeContent.heroImage} alt="Fresh Farm Vegetables" className="rounded-2xl w-full h-60 sm:h-80 object-cover shadow-inner" />
-                           <div className="absolute bottom-6 left-6 sm:bottom-10 sm:left-10 bg-white/95 backdrop-blur-sm px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl border border-white shadow-xl flex items-center gap-2.5 sm:gap-3">
-                              <div className="w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm">★</div>
-                              <div className="text-left">
-                                 <p className="text-xs font-bold text-gray-900">4.9/5 Star Rating</p>
-                                 <p className="text-[10px] text-gray-400">From 10k+ happy customers</p>
+            <section
+               className="relative overflow-hidden pt-6 pb-8 sm:pt-10 sm:pb-12 lg:pt-14 lg:pb-16 bg-gradient-to-b from-stone-50/80 to-transparent"
+               onMouseEnter={() => setIsHeroPaused(true)}
+               onMouseLeave={() => setIsHeroPaused(false)}
+               onTouchStart={() => setIsHeroPaused(true)}
+               onTouchEnd={() => setIsHeroPaused(false)}
+            >
+               <div className="relative">
+                  {/* Subtle Arrow Controls (positioned clear of headline text) */}
+                  <button
+                     type="button"
+                     onClick={() => scrollToHeroSlide(activeHeroSlide - 1)}
+                     aria-label="Previous slide"
+                     className="hidden lg:flex absolute left-2 xl:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 border border-slate-200 shadow-sm items-center justify-center text-slate-600 hover:text-emerald-800 hover:border-emerald-300 transition-colors cursor-pointer"
+                  >
+                     <ChevronLeft size={18} />
+                  </button>
+                  <button
+                     type="button"
+                     onClick={() => scrollToHeroSlide(activeHeroSlide + 1)}
+                     aria-label="Next slide"
+                     className="hidden lg:flex absolute right-2 xl:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 border border-slate-200 shadow-sm items-center justify-center text-slate-600 hover:text-emerald-800 hover:border-emerald-300 transition-colors cursor-pointer"
+                  >
+                     <ChevronRight size={18} />
+                  </button>
+
+                  {/* Auto-scrolling Horizontal Snap Track */}
+                  <div
+                     ref={heroCarouselRef}
+                     onScroll={handleHeroCarouselScroll}
+                     className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+                  >
+                     {/* Slide 1: Direct From Local Farms (Farm Fields Image + Farm Content) */}
+                     <div className="w-full min-w-full flex-shrink-0 snap-start">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-14 xl:px-20 relative z-10 py-2">
+                           <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                              <div className="lg:col-span-6 space-y-5 sm:space-y-6 text-left">
+                                 <span className="inline-flex items-center gap-1.5 text-emerald-800 text-xs font-bold uppercase tracking-[0.14em]">
+                                    <Leaf size={13} className="text-brand" /> Direct from local farms
+                                 </span>
+                                 <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-black text-slate-900 leading-[1.08] tracking-tight">
+                                    {homeContent.heroHeadline}
+                                 </h1>
+                                 <p className="text-slate-600 text-sm sm:text-base lg:text-[17px] leading-relaxed max-w-lg">
+                                    {homeContent.heroDescription}
+                                 </p>
+                                 <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-1">
+                                    {userProfile?.role !== 'vendor' && userProfile?.role !== 'delivery_person' && (
+                                       <Link to="/visit-farms" className="w-full sm:w-auto text-center bg-brand hover:bg-brand-dark text-white px-7 py-3.5 rounded-xl font-semibold text-sm shadow-sm transition-colors">
+                                          Explore Farms
+                                       </Link>
+                                    )}
+                                    {userProfile?.role !== 'vendor' && userProfile?.role !== 'delivery_person' && (
+                                       <Link to="/auth?redirect=profile" className="w-full sm:w-auto text-center bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-7 py-3.5 rounded-xl font-semibold text-sm transition-colors">
+                                          Become a Vendor
+                                       </Link>
+                                    )}
+                                 </div>
+                              </div>
+                              <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
+                                 <div className="relative w-full max-w-lg rounded-2xl overflow-hidden shadow-lg border border-slate-200/80 bg-white">
+                                    <img
+                                       src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80"
+                                       alt="Sunlit green farmland and open crop fields"
+                                       className="w-full h-64 sm:h-80 lg:h-[360px] object-cover"
+                                    />
+                                    <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-sm px-3.5 py-2.5 rounded-xl border border-slate-200/70 shadow-sm flex items-center gap-2.5">
+                                       <span className="text-amber-500 text-sm leading-none">★</span>
+                                       <div className="text-left leading-tight">
+                                          <p className="text-xs font-bold text-slate-900">4.9 / 5 customer rating</p>
+                                          <p className="text-[11px] text-slate-500">10,000+ orders delivered</p>
+                                       </div>
+                                    </div>
+                                 </div>
                               </div>
                            </div>
                         </div>
                      </div>
+
+                     {/* Slide 2: Neighborhood Markets (Market Shelves Image + Market Content) */}
+                     <div className="w-full min-w-full flex-shrink-0 snap-start">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-14 xl:px-20 relative z-10 py-2">
+                           <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                              <div className="lg:col-span-6 space-y-5 sm:space-y-6 text-left">
+                                 <span className="inline-flex items-center gap-1.5 text-emerald-800 text-xs font-bold uppercase tracking-[0.14em]">
+                                    <Store size={13} className="text-brand" /> Neighborhood markets
+                                 </span>
+                                 <h2 className="text-3xl sm:text-5xl lg:text-[54px] font-black text-slate-900 leading-[1.08] tracking-tight">
+                                    Fresh stalls near you, packed to order.
+                                 </h2>
+                                 <p className="text-slate-600 text-sm sm:text-base lg:text-[17px] leading-relaxed max-w-lg">
+                                    Shop daily harvests, dairy, and pantry essentials straight from local market sellers—delivered to your door the same day.
+                                 </p>
+                                 <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-1">
+                                    {userProfile?.role !== 'vendor' && userProfile?.role !== 'delivery_person' && (
+                                       <Link to="/marketplace" className="w-full sm:w-auto text-center bg-brand hover:bg-brand-dark text-white px-7 py-3.5 rounded-xl font-semibold text-sm shadow-sm transition-colors">
+                                          Browse Local Stalls
+                                       </Link>
+                                    )}
+                                    {userProfile?.role !== 'vendor' && userProfile?.role !== 'delivery_person' && (
+                                       <Link to="/marketplace" className="w-full sm:w-auto text-center bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-7 py-3.5 rounded-xl font-semibold text-sm transition-colors">
+                                          Shop Fresh Produce
+                                       </Link>
+                                    )}
+                                 </div>
+                              </div>
+                              <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
+                                 <div className="relative w-full max-w-lg rounded-2xl overflow-hidden shadow-lg border border-slate-200/80 bg-white">
+                                    <img
+                                       src={homeContent.heroImage}
+                                       alt="Freshly stocked vegetable and produce market stalls"
+                                       className="w-full h-64 sm:h-80 lg:h-[360px] object-cover"
+                                    />
+                                    <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-sm px-3.5 py-2.5 rounded-xl border border-slate-200/70 shadow-sm flex items-center gap-2.5">
+                                       <Store size={15} className="text-brand shrink-0" />
+                                       <div className="text-left leading-tight">
+                                          <p className="text-xs font-bold text-slate-900">Open-air market picks</p>
+                                          <p className="text-[11px] text-slate-500">Same-day doorstep delivery</p>
+                                       </div>
+                                    </div>
+                                 </div>
+                              </div>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+
+                  {/* Minimalist Slide Indicators */}
+                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 flex items-center justify-center gap-2">
+                     {[0, 1].map((idx) => (
+                        <button
+                           key={idx}
+                           type="button"
+                           onClick={() => scrollToHeroSlide(idx)}
+                           aria-label={`Go to slide ${idx + 1}`}
+                           className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${activeHeroSlide === idx ? 'w-8 bg-brand' : 'w-2 bg-slate-300 hover:bg-slate-400'}`}
+                        />
+                     ))}
                   </div>
                </div>
             </section>
@@ -442,140 +596,287 @@ export default function Home() {
 
          {/* ── Top Offer Local Markets & Shops Section ── */}
          {!homeContent.hiddenSections?.topOfferMarkets && userProfile?.role !== 'vendor' && userProfile?.role !== 'delivery_person' && userProfile?.role !== 'delivery_boy' && userProfile?.role !== 'admin' && (
-         <section className="py-14 sm:py-20 bg-slate-50/60 relative border-t border-b border-slate-100">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <section className="py-14 sm:py-20 bg-slate-50/60 relative border-t border-b border-slate-100">
+               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
-               {/* Header Container */}
-               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 text-left">
-                  <div className="space-y-2">
-                     <span className="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-800 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border border-emerald-500/20 font-headings">
-                        <Tag size={13} className="text-emerald-600" /> TOP OFFERS & FEATURED MARKETS
-                     </span>
-                     <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight font-headings">
-                        Top Offer Local Markets & Shops
-                     </h2>
-                     <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-2xl font-body">
-                        Certified local shops offering direct harvest discount deals, seasonal produce bundles & fast local delivery.
-                     </p>
+                  {/* Header Container */}
+                  <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 text-left">
+                     <div className="space-y-2">
+                        <span className="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-800 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border border-emerald-500/20 font-headings">
+                           <Tag size={13} className="text-emerald-600" /> TOP OFFERS & FEATURED MARKETS
+                        </span>
+                        <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight font-headings">
+                           Top Offer Local Markets & Shops
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-2xl font-body">
+                           Certified local shops offering direct harvest discount deals, seasonal produce bundles & fast local delivery.
+                        </p>
+                     </div>
+
+                     <Link
+                        to="/marketplace?tab=markets"
+                        className="inline-flex items-center gap-2 bg-white hover:bg-emerald-600 text-slate-800 hover:text-white px-5 py-3 rounded-2xl border border-slate-200 text-xs font-black shadow-xs hover:shadow-md transition-all duration-300 font-headings shrink-0 cursor-pointer self-start md:self-auto"
+                     >
+                        <span>Explore More Markets</span>
+                        <ArrowRight size={14} />
+                     </Link>
                   </div>
 
-                  <Link
-                     to="/marketplace?tab=markets"
-                     className="inline-flex items-center gap-2 bg-white hover:bg-emerald-600 text-slate-800 hover:text-white px-5 py-3 rounded-2xl border border-slate-200 text-xs font-black shadow-xs hover:shadow-md transition-all duration-300 font-headings shrink-0 cursor-pointer self-start md:self-auto"
-                  >
-                     <span>Explore More Markets</span>
-                     <ArrowRight size={14} />
-                  </Link>
-               </div>
-
-               {/* Market Filter Chips */}
-               <div className="flex flex-wrap items-center gap-2 text-left">
-                  {[
-                     { id: 'all', label: '🏷️ All Offer Markets' },
-                     { id: 'high_discount', label: '🔥 Up to 35% OFF' },
-                     { id: 'local', label: '📍 Near You (Lagos/Epe)' },
-                     { id: 'top_rated', label: '⭐ Top Rated (4.8+)' }
-                  ].map(chip => (
-                     <button
-                        key={chip.id}
-                        type="button"
-                        onClick={() => setSelectedMarketFilter(chip.id)}
-                        className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all duration-300 font-headings cursor-pointer ${selectedMarketFilter === chip.id
+                  {/* Market Filter Chips */}
+                  <div className="flex flex-wrap items-center gap-2 text-left">
+                     {[
+                        { id: 'all', label: '🏷️ All Offer Markets' },
+                        { id: 'high_discount', label: '🔥 Up to 35% OFF' },
+                        { id: 'local', label: '📍 Near You (Lagos/Epe)' },
+                        { id: 'top_rated', label: '⭐ Top Rated (4.8+)' }
+                     ].map(chip => (
+                        <button
+                           key={chip.id}
+                           type="button"
+                           onClick={() => setSelectedMarketFilter(chip.id)}
+                           className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all duration-300 font-headings cursor-pointer ${selectedMarketFilter === chip.id
                               ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-600/20 scale-102'
                               : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80'
-                           }`}
-                     >
-                        {chip.label}
-                     </button>
-                  ))}
-               </div>
+                              }`}
+                        >
+                           {chip.label}
+                        </button>
+                     ))}
+                  </div>
 
-               {/* Markets Cards Grid */}
-               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
-                  {displayedOfferMarkets.map((market) => (
-                     <div
-                        key={market.id}
-                        onClick={() => navigate(`/marketplace?tab=markets&shop=${market.id}`)}
-                        className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:shadow-emerald-950/[0.05] hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col group cursor-pointer"
-                     >
-                        {/* Cover Image & Badges */}
-                        <div className="relative h-44 overflow-hidden bg-slate-900">
-                           <img
-                              src={market.image}
-                              alt={market.name}
-                              className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
-                           />
-                           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  {/* Markets Cards Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
+                     {displayedOfferMarkets.map((market) => (
+                        <div
+                           key={market.id}
+                           onClick={() => navigate(`/marketplace?tab=markets&shop=${market.id}`)}
+                           className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:shadow-emerald-950/[0.05] hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col group cursor-pointer"
+                        >
+                           {/* Cover Image & Badges */}
+                           <div className="relative h-44 overflow-hidden bg-slate-900">
+                              <img
+                                 src={market.image}
+                                 alt={market.name}
+                                 className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
-                           {/* Discount Badge */}
-                           <div className="absolute top-3 left-3 bg-emerald-600 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-xl shadow-md font-mono flex items-center gap-1">
-                              <Tag size={11} /> {market.discountText}
-                           </div>
-
-                           {/* Rating Badge */}
-                           <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md text-amber-300 text-[10px] font-black uppercase px-2.5 py-1 rounded-xl shadow-sm font-mono flex items-center gap-1">
-                              <Star size={11} className="fill-amber-300" /> {market.rating}
-                           </div>
-
-                           {/* Market Title & Distance */}
-                           <div className="absolute bottom-3 left-3 right-3 text-white">
-                              <h3 className="font-black text-base font-headings leading-tight drop-shadow-sm text-white line-clamp-1">
-                                 {market.name}
-                              </h3>
-                              <div className="flex items-center justify-between text-[11px] text-slate-200 font-medium mt-1">
-                                 <span className="flex items-center gap-1 truncate text-slate-200">
-                                    <MapPin size={11} className="text-emerald-400 shrink-0" /> {market.location}
-                                 </span>
-                                 <span className="bg-emerald-900/80 backdrop-blur-md text-emerald-300 font-extrabold px-2 py-0.5 rounded-md text-[10px] shrink-0 border border-emerald-500/30 font-mono">
-                                    📍 {market.distance}
-                                 </span>
+                              {/* Discount Badge */}
+                              <div className="absolute top-3 left-3 bg-emerald-600 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-xl shadow-md font-mono flex items-center gap-1">
+                                 <Tag size={11} /> {market.discountText}
                               </div>
-                           </div>
-                        </div>
 
-                        {/* Card Body */}
-                        <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
-                           <div className="space-y-2">
-                              {/* Tags */}
-                              <div className="flex flex-wrap gap-1.5">
-                                 {market.tags.map((t, idx) => (
-                                    <span key={idx} className="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-md border border-slate-200/60 font-body">
-                                       {t}
+                              {/* Rating Badge */}
+                              <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md text-amber-300 text-[10px] font-black uppercase px-2.5 py-1 rounded-xl shadow-sm font-mono flex items-center gap-1">
+                                 <Star size={11} className="fill-amber-300" /> {market.rating}
+                              </div>
+
+                              {/* Market Title & Distance */}
+                              <div className="absolute bottom-3 left-3 right-3 text-white">
+                                 <h3 className="font-black text-base font-headings leading-tight drop-shadow-sm text-white line-clamp-1">
+                                    {market.name}
+                                 </h3>
+                                 <div className="flex items-center justify-between text-[11px] text-slate-200 font-medium mt-1">
+                                    <span className="flex items-center gap-1 truncate text-slate-200">
+                                       <MapPin size={11} className="text-emerald-400 shrink-0" /> {market.location}
                                     </span>
-                                 ))}
+                                    <span className="bg-emerald-900/80 backdrop-blur-md text-emerald-300 font-extrabold px-2 py-0.5 rounded-md text-[10px] shrink-0 border border-emerald-500/30 font-mono">
+                                       📍 {market.distance}
+                                    </span>
+                                 </div>
+                              </div>
+                           </div>
+
+                           {/* Card Body */}
+                           <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
+                              <div className="space-y-2">
+                                 {/* Tags */}
+                                 <div className="flex flex-wrap gap-1.5">
+                                    {market.tags.map((t, idx) => (
+                                       <span key={idx} className="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-md border border-slate-200/60 font-body">
+                                          {t}
+                                       </span>
+                                    ))}
+                                 </div>
+
+                                 {/* Offer Banner Text */}
+                                 <p className="text-xs text-slate-600 font-semibold line-clamp-2 font-body bg-emerald-50/70 border border-emerald-100 p-2.5 rounded-xl text-emerald-900">
+                                    🎁 <span className="font-bold">{market.offerTagline}</span>
+                                 </p>
                               </div>
 
-                              {/* Offer Banner Text */}
-                              <p className="text-xs text-slate-600 font-semibold line-clamp-2 font-body bg-emerald-50/70 border border-emerald-100 p-2.5 rounded-xl text-emerald-900">
-                                 🎁 <span className="font-bold">{market.offerTagline}</span>
-                              </p>
-                           </div>
-
-                           {/* Action Button */}
-                           <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                              <span className="text-[11px] font-extrabold text-slate-400 font-mono uppercase tracking-wider">Direct Harvest</span>
-                              <button
-                                 type="button"
-                                 onClick={(e) => {
-                                    e.stopPropagation();
-                                    navigate(`/marketplace?tab=markets&shop=${market.id}`);
-                                 }}
-                                 className="bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-300 flex items-center gap-1 font-headings active:scale-95 shadow-xs"
-                              >
-                                 <span>Visit Store</span>
-                                 <ArrowRight size={12} />
-                              </button>
+                              {/* Action Button */}
+                              <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                                 <span className="text-[11px] font-extrabold text-slate-400 font-mono uppercase tracking-wider">Direct Harvest</span>
+                                 <button
+                                    type="button"
+                                    onClick={(e) => {
+                                       e.stopPropagation();
+                                       navigate(`/marketplace?tab=markets&shop=${market.id}`);
+                                    }}
+                                    className="bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-300 flex items-center gap-1 font-headings active:scale-95 shadow-xs"
+                                 >
+                                    <span>Visit Store</span>
+                                    <ArrowRight size={12} />
+                                 </button>
+                              </div>
                            </div>
                         </div>
-                     </div>
-                  ))}
-               </div>
+                     ))}
+                  </div>
 
-            </div>
-         </section>
+               </div>
+            </section>
          )}
 
-         {/* About FresVeg Section */}
+         {/* ── Featured Local Farms Section ── */}
+         {!homeContent.hiddenSections?.farms && userProfile?.role !== 'vendor' && userProfile?.role !== 'delivery_person' && userProfile?.role !== 'delivery_boy' && userProfile?.role !== 'admin' && (
+            <section className="py-14 sm:py-20 bg-white relative border-b border-slate-100">
+               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+
+                  {/* Header Container */}
+                  <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 text-left">
+                     <div className="space-y-2">
+                        <span className="inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-800 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border border-emerald-500/20 font-headings">
+                           <Sprout size={13} className="text-emerald-600" /> Visit Local Farms
+                        </span>
+                        <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight font-headings">
+                           Featured Farms & Agritourism
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-2xl font-body">
+                           Meet the growers behind your food. Explore open farms for day tours, fresh harvests, and family visits.
+                        </p>
+                     </div>
+
+                     <Link
+                        to="/visit-farms"
+                        className="inline-flex items-center gap-2 bg-white hover:bg-emerald-600 text-slate-800 hover:text-white px-5 py-3 rounded-2xl border border-slate-200 text-xs font-black shadow-xs hover:shadow-md transition-all duration-300 font-headings shrink-0 cursor-pointer self-start md:self-auto"
+                     >
+                        <span>Explore All Farms</span>
+                        <ArrowRight size={14} />
+                     </Link>
+                  </div>
+
+                  {/* Farms Cards Grid */}
+                  {farmsLoading ? (
+                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {[0, 1, 2, 3].map((n) => (
+                           <div key={n} className="bg-slate-50 rounded-3xl border border-slate-100 h-80 animate-pulse" />
+                        ))}
+                     </div>
+                  ) : displayedFarms.length === 0 ? (
+                     <div className="bg-slate-50/80 border border-slate-200/70 rounded-3xl p-8 text-center space-y-3">
+                        <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+                           <Sprout size={22} />
+                        </div>
+                        <h3 className="text-base font-bold text-slate-900 font-headings">No published farms yet</h3>
+                        <p className="text-xs text-slate-500 max-w-md mx-auto font-body">
+                           Once local vendors publish their farms, they will appear here for you to explore and book visits.
+                        </p>
+                        <Link
+                           to="/visit-farms"
+                           className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800 pt-1"
+                        >
+                           <span>Go to Visit Farms</span>
+                           <ArrowRight size={13} />
+                        </Link>
+                     </div>
+                  ) : (
+                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
+                        {displayedFarms.map((farm) => {
+                           const farmTitle = farm.name || farm.farmName || 'Local Farm';
+                           const entryPrice = Number(farm.costPerPerson ?? farm.pricePerPerson ?? 0);
+                           const isFree = farm.costType === 'free' || entryPrice <= 0;
+                           const farmTags = [
+                              ...(Array.isArray(farm.crops) ? farm.crops : []),
+                              ...(Array.isArray(farm.fruits) ? farm.fruits : []),
+                              ...(Array.isArray(farm.activities) ? farm.activities : [])
+                           ].filter(Boolean).slice(0, 3);
+
+                           return (
+                              <div
+                                 key={farm.id}
+                                 onClick={() => navigate(`/farm/${farm.id}`)}
+                                 className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:shadow-emerald-950/[0.05] hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col group cursor-pointer"
+                              >
+                                 {/* Cover Image & Badges */}
+                                 <div className="relative h-44 overflow-hidden bg-slate-900">
+                                    <img
+                                       src={farm.image || 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80'}
+                                       alt={farmTitle}
+                                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+                                    {/* Entry Fee Badge */}
+                                    <div className={`absolute top-3 left-3 text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-xl shadow-md font-mono ${isFree ? 'bg-emerald-600' : 'bg-slate-900/85 backdrop-blur-md'}`}>
+                                       {isFree ? 'Free Entry' : `₦${entryPrice.toFixed(0)} / person`}
+                                    </div>
+
+                                    {/* Rating Badge */}
+                                    <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md text-amber-300 text-[10px] font-black uppercase px-2.5 py-1 rounded-xl shadow-sm font-mono flex items-center gap-1">
+                                       <Star size={11} className="fill-amber-300" /> {Number(farm.rating || 4.8).toFixed(1)}
+                                    </div>
+
+                                    {/* Farm Name & Location */}
+                                    <div className="absolute bottom-3 left-3 right-3 text-white">
+                                       <h3 className="font-black text-base font-headings leading-tight drop-shadow-sm text-white line-clamp-1">
+                                          {farmTitle}
+                                       </h3>
+                                       {farm.location && (
+                                          <p className="flex items-center gap-1 text-[11px] text-slate-200 font-medium mt-1 truncate">
+                                             <MapPin size={11} className="text-emerald-400 shrink-0" /> {farm.location}
+                                          </p>
+                                       )}
+                                    </div>
+                                 </div>
+
+                                 {/* Card Body */}
+                                 <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
+                                    <div className="space-y-2">
+                                       {farmTags.length > 0 && (
+                                          <div className="flex flex-wrap gap-1.5">
+                                             {farmTags.map((tag, idx) => (
+                                                <span key={idx} className="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-md border border-slate-200/60 font-body">
+                                                   {typeof tag === 'string' ? tag : tag?.name || ''}
+                                                </span>
+                                             ))}
+                                          </div>
+                                       )}
+                                       <p className="text-xs text-slate-600 font-medium line-clamp-2 font-body">
+                                          {farm.description || `${farm.visitDays || 'Weekends Only'} · ${farm.visitTimings || 'Morning 9AM – 6PM'}`}
+                                       </p>
+                                    </div>
+
+                                    {/* Footer Row */}
+                                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                                       <span className="text-[11px] font-semibold text-slate-400 truncate font-body">
+                                          {farm.visitDays || 'Open for visits'}
+                                       </span>
+                                       <button
+                                          type="button"
+                                          onClick={(e) => {
+                                             e.stopPropagation();
+                                             navigate(`/farm/${farm.id}`);
+                                          }}
+                                          className="bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-300 flex items-center gap-1 font-headings active:scale-95 shadow-xs shrink-0"
+                                       >
+                                          <span>View Farm</span>
+                                          <ArrowRight size={12} />
+                                       </button>
+                                    </div>
+                                 </div>
+                              </div>
+                           );
+                        })}
+                     </div>
+                  )}
+
+               </div>
+            </section>
+         )}
+
+         {/* About FarmForUs Section */}
          {!homeContent.hiddenSections?.about && (
             <section className="py-16 sm:py-20 relative bg-emerald-500/5">
                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -584,7 +885,7 @@ export default function Home() {
                      {/* Text Column on Left */}
                      <div className="lg:col-span-7 space-y-6 reveal-on-scroll reveal-left">
                         <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight font-headings flex items-center gap-2">
-                           {homeContent.aboutHeadline || 'About FresVeg'} <span className="w-2.5 h-2.5 rounded-full bg-brand inline-block"></span>
+                           {homeContent.aboutHeadline || 'About FarmForUs'} <span className="w-2.5 h-2.5 rounded-full bg-brand inline-block"></span>
                         </h2>
 
                         <div className="space-y-4 text-gray-500 text-sm sm:text-base leading-relaxed font-body">
@@ -611,7 +912,7 @@ export default function Home() {
                         <div className="w-full h-72 sm:h-80 lg:h-96 rounded-[2rem] overflow-hidden shadow-xl border-4 border-white bg-white">
                            <img
                               src="https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=800&q=80"
-                              alt="About FresVeg Farms"
+                              alt="About FarmForUs Farms"
                               className="w-full h-full object-cover"
                            />
                         </div>
@@ -627,12 +928,12 @@ export default function Home() {
             <FarmToTableSnakeProcess homeContent={homeContent} />
          )}
 
-         {/* Why Choose FresVeg? */}
+         {/* Why Choose FarmForUs? */}
          {!homeContent.hiddenSections?.whyChoose && (
             <section className="py-20 relative bg-emerald-500/5">
                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                   <div className="text-center mb-16">
-                     <h2 className="text-3xl font-extrabold text-gray-900 mb-4 tracking-tight reveal-on-scroll">{homeContent.whyTitle || "Why Choose FresVeg?"}</h2>
+                     <h2 className="text-3xl font-extrabold text-gray-900 mb-4 tracking-tight reveal-on-scroll">{homeContent.whyTitle || "Why Choose FarmForUs?"}</h2>
                      <p className="text-gray-500 max-w-xl mx-auto text-sm">{homeContent.whySubtitle || "We bridge the gap between farmers and consumers, ensuring you get the freshest produce while supporting local vendors."}</p>
                   </div>
                   <div className="grid md:grid-cols-3 gap-8 reveal-on-scroll">
@@ -704,7 +1005,7 @@ export default function Home() {
                         {
                            name: homeContent.test4Name || "Rajesh V. Patel",
                            role: homeContent.test4Role || "Local Restaurant Owner",
-                           quote: homeContent.test4Quote || "Ordering farm-fresh vegetables directly through FresVeg saved our kitchen over 20% on wholesale costs while improving our dish quality tremendously.",
+                           quote: homeContent.test4Quote || "Ordering farm-fresh vegetables directly through FarmForUs saved our kitchen over 20% on wholesale costs while improving our dish quality tremendously.",
                            image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80",
                            rating: 5
                         },
@@ -747,7 +1048,7 @@ export default function Home() {
                         {
                            name: homeContent.test4Name || "Rajesh V. Patel",
                            role: homeContent.test4Role || "Local Restaurant Owner",
-                           quote: homeContent.test4Quote || "Ordering farm-fresh vegetables directly through FresVeg saved our kitchen over 20% on wholesale costs while improving our dish quality tremendously.",
+                           quote: homeContent.test4Quote || "Ordering farm-fresh vegetables directly through FarmForUs saved our kitchen over 20% on wholesale costs while improving our dish quality tremendously.",
                            image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80",
                            rating: 5
                         },

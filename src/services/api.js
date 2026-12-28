@@ -1,5 +1,5 @@
 // ============================================================================
-// FresVeg API Client — Unified Gateway & Express Backend Communication
+// FarmForUs API Client — Unified Gateway & Express Backend Communication
 // ============================================================================
 
 const GATEWAY_PREFIX = '/api/v1';
@@ -104,6 +104,8 @@ function normalizeProduct(item) {
   const rawInitial = item.initialStock !== undefined ? item.initialStock : item.initial_stock;
   const stockQuantity = rawStock !== undefined && rawStock !== null ? Number(rawStock) : 100;
   const initialStock = rawInitial !== undefined && rawInitial !== null ? Math.max(stockQuantity, Number(rawInitial)) : Math.max(stockQuantity, 100);
+  const rawMinQty = item.minOrderQty !== undefined ? item.minOrderQty : item.min_order_qty;
+  const minOrderQty = rawMinQty !== undefined && rawMinQty !== null && Number(rawMinQty) > 0 ? Math.max(1, Math.floor(Number(rawMinQty))) : 1;
 
   return {
     ...item,
@@ -117,8 +119,9 @@ function normalizeProduct(item) {
     unit: item.unit || item.baseUnit || 'kg',
     stockQuantity,
     initialStock,
+    minOrderQty,
     image: (item.images && item.images.length > 0 ? item.images[0] : item.image) || '/cherry_tomatoes.png',
-    vendor: item.vendorName || item.vendor || 'FresVeg Direct Farm',
+    vendor: item.vendorName || item.vendor || 'FarmForUs Direct Farm',
     organic: item.organic !== undefined ? item.organic : true,
     rating: Number(item.rating || 4.8)
   };
@@ -148,7 +151,7 @@ export const api = {
       return {
         uid: data.uid || data.userId || data.id,
         email: data.email || '',
-        displayName: data.displayName || data.name || 'FresVeg User',
+        displayName: data.displayName || data.name || 'FarmForUs User',
         photoURL: data.photoURL || data.photoUrl || '',
         role: (data.roles && data.roles[0]) || data.role || 'customer',
         ...data
@@ -159,7 +162,7 @@ export const api = {
         return {
           uid: data.userId || data.id,
           email: data.email || '',
-          displayName: data.displayName || data.name || 'FresVeg User',
+          displayName: data.displayName || data.name || 'FarmForUs User',
           photoURL: data.photoUrl || '',
           role: (data.roles && data.roles[0]) || data.role || 'customer',
           ...data

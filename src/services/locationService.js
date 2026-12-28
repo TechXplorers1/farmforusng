@@ -1,5 +1,5 @@
 // ============================================================================
-// FresVeg Location Service — High-Precision GPS, Geocoding & Road Routing
+// FarmForUs Location Service — High-Precision GPS, Geocoding & Road Routing
 // ============================================================================
 
 // In-memory cache for reverse-geocoded coordinates (rounded to ~11m precision)

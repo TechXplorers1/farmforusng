@@ -58,11 +58,18 @@ export default function Navbar() {
           
           {/* Logo */}
           <div className="flex-shrink-0 flex items-center">
-            <Link to="/" className="flex items-center gap-2 sm:gap-2.5 group">
-              <div className="bg-gradient-to-br from-brand to-brand-dark text-white p-1.5 sm:p-2 rounded-xl shadow-md shadow-brand/20 group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
-                <Leaf size={20} className="sm:w-[22px] sm:h-[22px]" />
+            <Link to="/" className="flex items-center gap-2.5 group">
+              <div className="bg-gradient-to-br from-emerald-500 via-brand to-brand-dark text-white p-2 rounded-2xl shadow-md shadow-emerald-600/25 ring-1 ring-emerald-400/30 group-hover:scale-105 group-hover:-rotate-3 transition-all duration-300">
+                <Leaf size={20} className="sm:w-[22px] sm:h-[22px]" strokeWidth={2.4} />
               </div>
-              <span className="font-extrabold text-xl sm:text-2xl tracking-tight bg-gradient-to-r from-brand-dark to-brand bg-clip-text text-transparent">FresVeg</span>
+              <div className="flex flex-col leading-none">
+                <span className="font-headings text-xl sm:text-[23px] font-black tracking-tight text-slate-900">
+                  Farm<span className="text-emerald-600 font-extrabold italic px-0.5">For</span><span className="bg-gradient-to-r from-brand-dark to-emerald-600 bg-clip-text text-transparent">Us</span>
+                </span>
+                <span className="text-[9px] sm:text-[9.5px] font-bold uppercase tracking-[0.22em] text-emerald-700/80 mt-0.5">
+                  Fresh Direct
+                </span>
+              </div>
             </Link>
           </div>
 

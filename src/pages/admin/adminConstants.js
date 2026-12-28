@@ -24,8 +24,8 @@ export const DEFAULT_HOME_CONTENT = {
   promo2Desc: "Stock up your kitchen with potatoes, onions, tomatoes, and greens. Harvested fresh and shipped in bulk.",
   promo2Code: "BULK15",
 
-  // Why Choose FresVeg?
-  whyTitle: "Why Choose FresVeg?",
+  // Why Choose FarmForUs?
+  whyTitle: "Why Choose FarmForUs?",
   whySubtitle: "We bridge the gap between farmers and consumers, ensuring you get the freshest produce while supporting local vendors.",
   why1Title: "Premium Fresh",
   why1Desc: "Sourced directly from local farmers ensuring maximum freshness, nutritional value, and unbelievable taste.",
@@ -58,7 +58,7 @@ export const DEFAULT_HOME_CONTENT = {
   test3Quote: "We booked a farm tour weekend slots via 'Visit Farms' link, and our kids absolutely loved picking fruits and seeing cows. A perfect weekend refreshment setup!",
   test3Name: "Emma L.",
   test3Role: "Parent",
-  test4Quote: "Ordering farm-fresh vegetables directly through FresVeg saved our kitchen over 20% on wholesale costs while improving our dish quality tremendously.",
+  test4Quote: "Ordering farm-fresh vegetables directly through FarmForUs saved our kitchen over 20% on wholesale costs while improving our dish quality tremendously.",
   test4Name: "Babatunde Adeleke",
   test4Role: "Lagos Eatery Chef & Owner",
   test5Quote: "Pure cow ghee and raw honey jars from local farms are unbeatable in quality. You can taste the genuine purity in every single spoonful!",
@@ -68,8 +68,8 @@ export const DEFAULT_HOME_CONTENT = {
   test6Name: "Michael Rodriguez",
   test6Role: "Daily Shopper",
 
-  // About FresVeg
-  aboutHeadline: "About FresVeg",
+  // About FarmForUs
+  aboutHeadline: "About FarmForUs",
   aboutText1: "We are committed to providing the freshest, highest quality produce directly from our farms to your table. Our mission is to support local farmers while delivering exceptional products that nourish your family.",
   aboutText2: "Every product is carefully selected, harvested at peak ripeness, and delivered with care to ensure you receive only the best nature has to offer.",
   aboutImage: "https://images.unsplash.com/photo-1500651230702-0e2d8a49d4ad?w=600&q=80"

@@ -67,6 +67,8 @@ export async function initDb() {
     await pool.query(`ALTER TABLE farms ADD COLUMN IF NOT EXISTS is_published BOOLEAN DEFAULT true;`);
     await pool.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS stock_quantity INTEGER DEFAULT 100;`);
     await pool.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS initial_stock INTEGER DEFAULT 100;`);
+    await pool.query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS min_order_qty INTEGER DEFAULT 1;`);
+    await pool.query(`UPDATE products SET min_order_qty = 1 WHERE min_order_qty IS NULL OR min_order_qty < 1;`);
     await pool.query(`UPDATE products SET stock_quantity = 100 WHERE stock_quantity IS NULL;`);
     await pool.query(`UPDATE products SET initial_stock = 100 WHERE initial_stock IS NULL;`);
     await pool.query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_status VARCHAR(50);`);

@@ -178,7 +178,7 @@ export default function AdminPayoutsTab({ showToast }) {
               ₦{summary.totalPlatformCommission.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
             </div>
             <p className="text-[11px] text-purple-600 font-medium">
-              FresVeg {summary.commissionRate}% platform share
+              FarmForUs {summary.commissionRate}% platform share
             </p>
           </div>
         </div>
@@ -235,7 +235,7 @@ export default function AdminPayoutsTab({ showToast }) {
               <span>Platform Commission Settings</span>
             </h4>
             <p className="text-xs text-slate-500 max-w-xl">
-              Percentage retained by FresVeg on every order paid through the Paystack payment gateway before crediting the vendor's net payout balance.
+              Percentage retained by FarmForUs on every order paid through the Paystack payment gateway before crediting the vendor's net payout balance.
             </p>
           </div>
 

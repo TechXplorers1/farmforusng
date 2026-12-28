@@ -130,7 +130,7 @@ export default function PaystackCallback() {
               {targetId && (
                 <div className="flex flex-wrap justify-between items-center gap-2 py-1 border-b border-slate-200/60">
                   <span className="text-slate-500">
-                    FresVeg {orderType === 'farm_booking' ? 'Booking' : orderType === 'farm_subscription' ? 'Subscription' : 'Order'} ID:
+                    FarmForUs {orderType === 'farm_booking' ? 'Booking' : orderType === 'farm_subscription' ? 'Subscription' : 'Order'} ID:
                   </span>
                   <span className="font-mono font-bold text-slate-800 text-sm">{targetId}</span>
                 </div>

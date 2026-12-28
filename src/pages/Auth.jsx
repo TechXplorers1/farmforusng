@@ -242,11 +242,11 @@ export default function Auth() {
   const headerCopy = {
     login: {
       title: 'Welcome Back',
-      subtitle: 'Sign in to access your FresVeg account'
+      subtitle: 'Sign in to access your FarmForUs account'
     },
     register: {
       title: 'Create Account',
-      subtitle: 'Join FresVeg and start your direct harvest journey'
+      subtitle: 'Join FarmForUs and start your direct harvest journey'
     },
     forgot: {
       title: 'Forgot Password?',
@@ -261,6 +261,22 @@ export default function Auth() {
       subtitle: 'Confirm ownership of your email address or phone number via OTP'
     }
   }[mode];
+
+  const handleGoogleSignIn = () => {
+    setError('');
+    const kcUrl = (import.meta.env.VITE_KEYCLOAK_URL || 'http://localhost:8180').replace(/\/+$/, '');
+    const kcRealm = import.meta.env.VITE_KEYCLOAK_REALM || 'fresveg';
+    const kcClientId = import.meta.env.VITE_KEYCLOAK_CLIENT_ID || 'fresveg';
+    const redirectUri = `${window.location.origin}/auth`;
+    const params = new URLSearchParams({
+      client_id: kcClientId,
+      redirect_uri: redirectUri,
+      response_type: 'code',
+      scope: 'openid profile email',
+      kc_idp_hint: 'google'
+    });
+    window.location.href = `${kcUrl}/realms/${kcRealm}/protocol/openid-connect/auth?${params.toString()}`;
+  };
 
   return (
     <div className="min-h-[85vh] flex items-center justify-center p-4 sm:p-6">
@@ -421,6 +437,29 @@ export default function Auth() {
                     <ArrowRight size={16} />
                   </>
                 )}
+              </button>
+
+              <div className="relative my-4 flex items-center">
+                <div className="flex-grow border-t border-gray-200" />
+                <span className="mx-3 flex-shrink text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                  or
+                </span>
+                <div className="flex-grow border-t border-gray-200" />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={loading || submitting}
+                className="w-full bg-white hover:bg-gray-50 disabled:opacity-50 text-gray-700 font-semibold py-3 px-4 rounded-2xl border border-gray-200 shadow-xs hover:shadow-sm transition-all flex items-center justify-center gap-3 text-sm cursor-pointer"
+              >
+                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z" />
+                  <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z" />
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z" />
+                </svg>
+                <span>{mode === 'login' ? 'Continue with Google' : 'Sign up with Google'}</span>
               </button>
             </form>
           )}

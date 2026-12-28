@@ -247,7 +247,7 @@ export default function NotificationDrawer({ isMobile = false }) {
             {/* Footer */}
             <div className="p-4 border-t border-slate-100 bg-slate-50/80 flex items-center justify-between text-xs">
               <span className="text-slate-400 font-medium text-[11px]">
-                FresVeg Live Alerts System
+                FarmForUs Live Alerts System
               </span>
               <button
                 type="button"

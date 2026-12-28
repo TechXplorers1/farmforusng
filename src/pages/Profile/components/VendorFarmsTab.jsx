@@ -179,7 +179,7 @@ export default function VendorFarmsTab({
                                         <p className="text-xs text-slate-600 font-medium mt-1 font-body leading-relaxed">
                                             {isSubscribed
                                                 ? `All your paid & unpaid farms are published on the Agritourism directory (${subStatus?.subscription?.daysRemaining || 0} days remaining on your plan).`
-                                                : `FresVeg requires vendors to maintain an active subscription plan (Monthly, 3 Months, or 6 Months) to display paid or unpaid farms to customers.`}
+                                                : `FarmForUs requires vendors to maintain an active subscription plan (Monthly, 3 Months, or 6 Months) to display paid or unpaid farms to customers.`}
                                         </p>
                                     </div>
                                 </div>

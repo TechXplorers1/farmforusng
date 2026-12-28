@@ -39,6 +39,7 @@ export default function VisitFarms() {
   // Booking modal/drawer states
   const [selectedFarm, setSelectedFarm] = useState(null);
   const [bookingDate, setBookingDate] = useState('');
+  const [bookingTime, setBookingTime] = useState('09:00');
   const [visitorsCount, setVisitorsCount] = useState(1);
   const [includeStay, setIncludeStay] = useState(false);
   const [selectedAccommodation, setSelectedAccommodation] = useState('');
@@ -139,6 +140,7 @@ export default function VisitFarms() {
     }
     setSelectedFarm(farm);
     setBookingDate('');
+    setBookingTime('09:00');
     setVisitorsCount(1);
     setIncludeStay(false);
     setSelectedAccommodation('');
@@ -152,6 +154,10 @@ export default function VisitFarms() {
     e.preventDefault();
     if (!selectedFarm || !bookingDate) {
       setBookingError('Please select a valid date.');
+      return;
+    }
+    if (!bookingTime) {
+      setBookingError('Please select a preferred visit time.');
       return;
     }
 
@@ -190,6 +196,7 @@ export default function VisitFarms() {
         customerName: userProfile?.displayName || user?.displayName || 'Customer',
         customerEmail: user.email || '',
         date: bookingDate,
+        visitTime: bookingTime,
         visitorsCount: Number(visitorsCount),
         costPerPerson: isFree ? 0 : (Number(selectedFarm.costPerPerson) || 0),
         includeStay,
@@ -209,7 +216,8 @@ export default function VisitFarms() {
         // Free farms: confirm immediately via PostgreSQL API
         await api.createFarmBooking({
           ...bookingPayload,
-          visitDate: bookingDate,
+          visitDate: `${bookingDate} (${bookingTime})`,
+          visitTime: bookingTime,
           guests: Number(visitorsCount),
           totalPrice: totalAmount
         });
@@ -722,7 +730,7 @@ export default function VisitFarms() {
                   <div className="py-8 flex flex-col items-center justify-center text-center space-y-2.5">
                     <CheckCircle className="text-emerald-500 animate-bounce" size={48} />
                     <h4 className="font-extrabold text-slate-800 text-sm font-headings">Booking Request Submitted!</h4>
-                    <p className="text-xs text-slate-450 max-w-xs font-body leading-relaxed">Your visit slot to {selectedFarm.farmName} for {new Date(bookingDate).toLocaleDateString()} is pending owner approval. Enjoy your weekend refreshment once approved!</p>
+                    <p className="text-xs text-slate-450 max-w-xs font-body leading-relaxed">Your visit slot to {selectedFarm.farmName} for {new Date(bookingDate).toLocaleDateString()} at {bookingTime} is pending owner approval. Enjoy your weekend refreshment once approved!</p>
                   </div>
                 ) : (
                   <>
@@ -777,6 +785,46 @@ export default function VisitFarms() {
                               visitDays={selectedFarm?.visitDays}
                               visitTimings={selectedFarm?.visitTimings}
                             />
+                          </div>
+
+                          {/* Time Input */}
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between pl-1 pr-1">
+                              <label htmlFor="booking-time-input" className="block text-xs font-bold text-slate-600 uppercase tracking-wider">Choose Visit Time</label>
+                              {selectedFarm?.visitTimings && (
+                                <span className="text-[10px] font-semibold text-emerald-700">{selectedFarm.visitTimings}</span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-500/15 px-3.5 py-2.5 rounded-2xl transition-all">
+                              <div className="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-emerald-600 shrink-0">
+                                <Clock size={15} />
+                              </div>
+                              <input
+                                id="booking-time-input"
+                                type="time"
+                                required
+                                value={bookingTime}
+                                onChange={(e) => setBookingTime(e.target.value)}
+                                className="flex-1 bg-transparent text-sm font-bold text-slate-800 outline-none cursor-pointer"
+                              />
+                            </div>
+                            <div className="flex flex-wrap gap-1.5 pt-0.5">
+                              {[
+                                { label: '09:00 AM', value: '09:00' },
+                                { label: '11:00 AM', value: '11:00' },
+                                { label: '02:00 PM', value: '14:00' },
+                                { label: '04:00 PM', value: '16:00' }
+                              ].map((slot) => (
+                                <button
+                                  key={slot.value}
+                                  type="button"
+                                  onClick={() => setBookingTime(slot.value)}
+                                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${bookingTime === slot.value ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300 hover:text-emerald-700'}`}
+                                >
+                                  {slot.label}
+                                </button>
+                              ))}
+                            </div>
                           </div>
 
                           {/* Visitors Count */}

@@ -11,6 +11,7 @@ const mapProductRow = (row) => ({
   unit: row.unit,
   stockQuantity: row.stock_quantity !== null && row.stock_quantity !== undefined ? parseInt(row.stock_quantity) : 100,
   initialStock: row.initial_stock !== null && row.initial_stock !== undefined ? parseInt(row.initial_stock) : 100,
+  minOrderQty: row.min_order_qty !== null && row.min_order_qty !== undefined ? Math.max(1, parseInt(row.min_order_qty)) : 1,
   category: row.category,
   subCategory: row.sub_category,
   image: row.image,
@@ -58,7 +59,7 @@ router.get('/', async (req, res) => {
 
 // 2. Add New Product
 router.post('/', async (req, res) => {
-  const { name, price, mrp, unit, stockQuantity, initialStock, category, subCategory, image, vendor, vendorId, vendorPhone, shopLocation, rating, isDeliverable, fulfillmentType } = req.body;
+  const { name, price, mrp, unit, stockQuantity, initialStock, minOrderQty, category, subCategory, image, vendor, vendorId, vendorPhone, shopLocation, rating, isDeliverable, fulfillmentType } = req.body;
   if (!name || price === undefined) {
     return res.status(400).json({ error: 'Name and price are required' });
   }
@@ -66,11 +67,12 @@ router.post('/', async (req, res) => {
   const id = `prod_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
   const parsedStock = stockQuantity !== undefined && stockQuantity !== '' ? parseInt(stockQuantity) : 100;
   const parsedInitial = initialStock !== undefined && initialStock !== '' ? parseInt(initialStock) : parsedStock;
+  const parsedMinOrderQty = minOrderQty !== undefined && minOrderQty !== '' ? Math.max(1, parseInt(minOrderQty)) : 1;
 
   try {
     const result = await query(
-      `INSERT INTO products (id, name, price, mrp, unit, stock_quantity, initial_stock, category, sub_category, image, vendor, vendor_id, vendor_phone, shop_location, rating, is_deliverable, fulfillment_type)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+      `INSERT INTO products (id, name, price, mrp, unit, stock_quantity, initial_stock, min_order_qty, category, sub_category, image, vendor, vendor_id, vendor_phone, shop_location, rating, is_deliverable, fulfillment_type)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
        RETURNING *`,
       [
         id,
@@ -80,6 +82,7 @@ router.post('/', async (req, res) => {
         unit || 'kg',
         parsedStock,
         parsedInitial,
+        parsedMinOrderQty,
         category || 'General',
         subCategory || '',
         image || 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=500&q=80',
@@ -103,6 +106,7 @@ router.post('/', async (req, res) => {
       unit: row.unit,
       stockQuantity: row.stock_quantity !== null ? parseInt(row.stock_quantity) : parsedStock,
       initialStock: row.initial_stock !== null ? parseInt(row.initial_stock) : parsedInitial,
+      minOrderQty: row.min_order_qty !== null ? Math.max(1, parseInt(row.min_order_qty)) : parsedMinOrderQty,
       category: row.category,
       subCategory: row.sub_category,
       image: row.image,
@@ -138,6 +142,9 @@ router.put('/:id', async (req, res) => {
     if (newStock > (newInitial || 0)) {
       newInitial = newStock;
     }
+    const newMinOrderQty = fields.minOrderQty !== undefined && fields.minOrderQty !== ''
+      ? Math.max(1, parseInt(fields.minOrderQty, 10) || 1)
+      : (current.min_order_qty || 1);
 
     const updated = await query(
       `UPDATE products
@@ -154,8 +161,9 @@ router.put('/:id', async (req, res) => {
            is_deliverable = COALESCE($11, is_deliverable),
            fulfillment_type = COALESCE($12, fulfillment_type),
            stock_quantity = COALESCE($13, stock_quantity),
-           initial_stock = COALESCE($14, initial_stock)
-       WHERE id = $15
+           initial_stock = COALESCE($14, initial_stock),
+           min_order_qty = COALESCE($15, min_order_qty)
+       WHERE id = $16
        RETURNING *`,
       [
         fields.name !== undefined ? fields.name : current.name,
@@ -172,6 +180,7 @@ router.put('/:id', async (req, res) => {
         fields.fulfillmentType !== undefined ? fields.fulfillmentType : current.fulfillment_type,
         newStock,
         newInitial,
+        newMinOrderQty,
         id
       ]
     );
@@ -184,6 +193,7 @@ router.put('/:id', async (req, res) => {
       mrp: parseFloat(row.mrp),
       unit: row.unit,
       stockQuantity: row.stock_quantity !== null ? parseInt(row.stock_quantity) : 100,
+      minOrderQty: row.min_order_qty !== null ? Math.max(1, parseInt(row.min_order_qty)) : 1,
       initialStock: row.initial_stock !== null ? parseInt(row.initial_stock) : 100,
       category: row.category,
       subCategory: row.sub_category,

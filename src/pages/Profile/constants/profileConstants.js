@@ -79,7 +79,7 @@ export const geocodeAddress = async (addressStr) => {
     try {
         const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(cleanAddress)}&format=jsonv2&limit=1&addressdetails=1&accept-language=en`;
         const res = await fetch(url, {
-            headers: { 'User-Agent': 'FresVegPlatform/2.0' }
+            headers: { 'User-Agent': 'FarmForUsPlatform/2.0' }
         });
         const data = await res.json();
         if (data && data.length > 0) {
@@ -100,7 +100,7 @@ export const geocodeAddress = async (addressStr) => {
             const broaderQuery = parts.slice(-2).join(', ');
             const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(broaderQuery)}&format=jsonv2&limit=1&addressdetails=1&accept-language=en`;
             const res = await fetch(url, {
-                headers: { 'User-Agent': 'FresVegPlatform/2.0' }
+                headers: { 'User-Agent': 'FarmForUsPlatform/2.0' }
             });
             const data = await res.json();
             if (data && data.length > 0) {

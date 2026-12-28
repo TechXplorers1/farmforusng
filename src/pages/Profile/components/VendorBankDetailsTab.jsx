@@ -136,7 +136,7 @@ export default function VendorBankDetailsTab({
 
   // Generated live Nigerian Bank Transfer QR content
   const transferQrPayload = (formData.bankName || formData.accountNumber || formData.upiId)
-    ? `Bank: ${formData.bankName || 'FresVeg Partner Bank'} | Account: ${formData.accountNumber || 'N/A'} | Name: ${formData.accountHolderName || 'Vendor'}${formData.upiId ? ` | Tag: ${formData.upiId}` : ''}`
+    ? `Bank: ${formData.bankName || 'FarmForUs Partner Bank'} | Account: ${formData.accountNumber || 'N/A'} | Name: ${formData.accountHolderName || 'Vendor'}${formData.upiId ? ` | Tag: ${formData.upiId}` : ''}`
     : '';
 
   const liveQrCodeUrl = formData.qrCodeUrl || (transferQrPayload

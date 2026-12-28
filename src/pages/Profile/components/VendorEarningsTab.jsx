@@ -129,7 +129,7 @@ export default function VendorEarningsTab({
               %{data.commissionRate || 10}
             </div>
             <div>
-              <p className="font-bold text-white text-xs">2. FresVeg Commission</p>
+              <p className="font-bold text-white text-xs">2. FarmForUs Commission</p>
               <p className="text-[11px] text-white/60">{data.commissionRate || 10}% platform fee deducted</p>
             </div>
           </div>
@@ -179,7 +179,7 @@ export default function VendorEarningsTab({
               ₦{data.summary.totalCommission.toLocaleString('en-NG', { minimumFractionDigits: 2 })}
             </div>
             <p className="text-[11px] text-purple-600 font-medium">
-              {data.commissionRate}% FresVeg service charge
+              {data.commissionRate}% FarmForUs service charge
             </p>
           </div>
         </div>
@@ -341,7 +341,7 @@ export default function VendorEarningsTab({
                   <th className="py-3 px-4">Order & Date</th>
                   <th className="py-3 px-4">Payment Method</th>
                   <th className="py-3 px-4 text-right">Order Gross</th>
-                  <th className="py-3 px-4 text-right">FresVeg Fee ({data.commissionRate}%)</th>
+                  <th className="py-3 px-4 text-right">FarmForUs Fee ({data.commissionRate}%)</th>
                   <th className="py-3 px-4 text-right">Net Payout</th>
                   <th className="py-3 px-4 text-center">Settlement Status</th>
                   <th className="py-3 px-4">Disbursal Ref / UTR</th>

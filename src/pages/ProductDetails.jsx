@@ -116,8 +116,8 @@ export default function ProductDetails() {
 
    const displayDescription = product.description || dummyDescription;
    const displayOffers = (product.offers && product.offers.length > 0) ? product.offers : [
-      "Bank Offer: Get 10% instant discount on FresVeg Credit Card, up to $20 on orders above $50.",
-      "Partner Offer: Sign up for FresVeg Wallet and get a flat $5 cashback directly into your account!"
+      "Bank Offer: Get 10% instant discount on FarmForUs Credit Card, up to $20 on orders above $50.",
+      "Partner Offer: Sign up for FarmForUs Wallet and get a flat $5 cashback directly into your account!"
    ];
    const displayFeatures = (product.features && product.features.length > 0) ? product.features : [
       "Specially hand-picked to ensure maximum natural flavor and nutrient retention.",

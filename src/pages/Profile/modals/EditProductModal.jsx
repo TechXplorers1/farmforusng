@@ -1,7 +1,7 @@
 import React from 'react';
 import { X, Package, Tag, FileText, RefreshCw, Loader2, Sparkles, AlertCircle, Pencil, Store, Check } from 'lucide-react';
 import ImageUploadField from '../../../components/common/ImageUploadField';
-import { CATEGORIES as DEFAULT_CATEGORIES, STANDARD_UNITS as DEFAULT_UNITS } from '../constants/profileConstants';
+import { SUB_CATEGORIES_MAP, STANDARD_UNITS as DEFAULT_UNITS } from '../constants/profileConstants';
 
 export default function EditProductModal({
     editingProductId,
@@ -10,14 +10,24 @@ export default function EditProductModal({
     setEditProductForm,
     handleUpdateProduct,
     vendorShops = [],
-    categories = DEFAULT_CATEGORIES,
+    categories = [],
     STANDARD_UNITS = DEFAULT_UNITS,
+    userProfile,
+    user,
     labelCls = 'text-[11px] font-bold text-slate-700 uppercase font-headings block mb-1',
     inputCls = 'w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:border-emerald-500 font-body'
 }) {
     if (!editingProductId) return null;
 
-    const CATEGORIES_LIST = categories.length > 0 ? categories : DEFAULT_CATEGORIES;
+    const categoryOptions = Object.keys(SUB_CATEGORIES_MAP);
+    const currentSubCategories = SUB_CATEGORIES_MAP[editProductForm?.category] || [];
+    const savedShop = editProductForm?.shop || '';
+    const shopOptions = vendorShops.length === 0
+        ? [userProfile?.displayName || user?.displayName || 'My Vendor Shop']
+        : vendorShops.map((shop) => shop.shopName).filter(Boolean);
+    const hasSavedShopInList = savedShop && shopOptions.some((s) => s.toLowerCase() === savedShop.toLowerCase());
+    const hasSavedCategoryInList = editProductForm?.category && categoryOptions.includes(editProductForm.category);
+    const hasSavedSubCategoryInList = editProductForm?.subCategory && currentSubCategories.includes(editProductForm.subCategory);
 
     return (
         <React.Fragment>
@@ -92,12 +102,21 @@ export default function EditProductModal({
                                                     className={`${inputCls} appearance-none bg-white font-medium`}
                                                 >
                                                     <option value="">Select a shop...</option>
-                                                    {vendorShops.map((shop, i) => <option key={i} value={shop.shopName}>{shop.shopName}</option>)}
+                                                    {vendorShops.length === 0 ? (
+                                                        <option value={shopOptions[0]}>
+                                                            {shopOptions[0]} (Default Shop)
+                                                        </option>
+                                                    ) : (
+                                                        vendorShops.map((shop, i) => <option key={i} value={shop.shopName}>{shop.shopName}</option>)
+                                                    )}
+                                                    {savedShop && !hasSavedShopInList && (
+                                                        <option value={savedShop}>{savedShop}</option>
+                                                    )}
                                                 </select>
                                             </div>
                                         </div>
 
-                                        {/* 3. Category * */}
+                                        {/* 3. Category * (same dropdown as AddProductModal) */}
                                         <div>
                                             <label className={labelCls}>Category <span className="text-emerald-600 font-bold">*</span></label>
                                             <div className="relative">
@@ -106,14 +125,48 @@ export default function EditProductModal({
                                                     required
                                                     name="category"
                                                     value={editProductForm.category}
-                                                    onChange={(e) => setEditProductForm({ ...editProductForm, category: e.target.value })}
+                                                    onChange={(e) => {
+                                                        const selectedCat = e.target.value;
+                                                        const subCatList = SUB_CATEGORIES_MAP[selectedCat] || [];
+                                                        setEditProductForm({
+                                                            ...editProductForm,
+                                                            category: selectedCat,
+                                                            subCategory: subCatList[0] || ''
+                                                        });
+                                                    }}
                                                     className={`${inputCls} appearance-none bg-white font-medium`}
                                                 >
                                                     <option value="">Select category...</option>
-                                                    {CATEGORIES_LIST.map(c => <option key={c} value={c}>{c}</option>)}
+                                                    {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
+                                                    {editProductForm.category && !hasSavedCategoryInList && (
+                                                        <option value={editProductForm.category}>{editProductForm.category}</option>
+                                                    )}
                                                 </select>
                                             </div>
                                         </div>
+
+                                        {/* 3b. Sub-Category * (same cascading dropdown as AddProductModal) */}
+                                        {editProductForm.category && (currentSubCategories.length > 0 || editProductForm.subCategory) && (
+                                            <div>
+                                                <label className={labelCls}>Sub-Category <span className="text-emerald-600 font-bold">*</span></label>
+                                                <div className="relative">
+                                                    <Tag className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 z-10 pointer-events-none" size={18} />
+                                                    <select
+                                                        required={currentSubCategories.length > 0}
+                                                        name="subCategory"
+                                                        value={editProductForm.subCategory || ''}
+                                                        onChange={(e) => setEditProductForm({ ...editProductForm, subCategory: e.target.value })}
+                                                        className={`${inputCls} appearance-none bg-white font-medium`}
+                                                    >
+                                                        <option value="">Select sub-category...</option>
+                                                        {currentSubCategories.map(sc => <option key={sc} value={sc}>{sc}</option>)}
+                                                        {editProductForm.subCategory && !hasSavedSubCategoryInList && (
+                                                            <option value={editProductForm.subCategory}>{editProductForm.subCategory}</option>
+                                                        )}
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        )}
 
                                         {/* 4. M.R.P. / Original Price (₦) */}
                                         <div>
